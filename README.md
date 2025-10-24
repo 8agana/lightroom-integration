@@ -1,0 +1,2 @@
+# lightroom-integration
+  > LegacyMind Lightroom Integration automates Sam Atagana Photography’s event workflow by using the Adobe   > Lightroom API to create competition-specific folders and albums, upload curated RAW/JPEG selections, and   > optionally apply studio presets. It runs on authorized local machines, uses OAuth2 for access, and never   > transmits Lightroom data to third parties—purely an internal tool to accelerate delivery while keeping full   > control of client assets.
