@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Lightroom CLI Demo</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 2rem auto; max-width: 720px; line-height: 1.5; }
+    header { margin-bottom: 2rem; }
+    pre { background: #f4f4f4; padding: 1rem; overflow-x: auto; }
+    .card { border: 1px solid #ddd; padding: 1rem; margin-bottom: 1.5rem; border-radius: 8px; }
+    .status-ok { color: #0a8754; }
+    .status-error { color: #b00020; }
+    label { display: block; margin-top: 0.5rem; font-weight: bold; }
+    input { width: 100%; padding: 0.5rem; margin-bottom: 0.75rem; }
+    button { padding: 0.5rem 1rem; cursor: pointer; }
+    .small { font-size: 0.9rem; color: #666; }
+  </style>
+</head>
+<body>
+<header>
+  <h1>Lightroom CLI Demo</h1>
+  <p>This micro app mirrors the local CLI workflow Sam uses. It exists solely so the Adobe review team can walk through authentication and exercise the <code>lr.adobe.io</code> endpoints.</p>
+</header>
+
+<section class="card">
+  <h2>Step 1 &ndash; Authorize</h2>
+  <p>Click the button below. You will be redirected to Adobe IMS. Sign in with your test Adobe ID and approve the requested scopes.</p>
+  <form action="{{ url_for('login') }}" method="get">
+    <button type="submit">Authorize with Adobe</button>
+  </form>
+  <p class="small">Client ID: <code>{{ client_id }}</code><br>
+     Redirect URL: <code>{{ redirect_uri }}</code><br>
+     Scopes: <code>{{ scopes }}</code>
+  </p>
+  {% if tokens %}
+    <p class="status-ok">✅ Access token stored. Expires at {{ tokens['expires_at']|round|int }}</p>
+  {% else %}
+    <p class="status-error">No access token yet.</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Step 2 &ndash; List catalogs</h2>
+  <p>This makes the same <code>GET /v2/catalogs</code> call the CLI uses.</p>
+  <form action="{{ url_for('fetch_catalogs') }}" method="get">
+    <button type="submit">List catalogs</button>
+  </form>
+  {% if catalogs %}
+    <pre>{{ catalogs | tojson(indent=2) }}</pre>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Step 3 &ndash; Create an album</h2>
+  <p>Pick a catalog ID from the response above and create a test album.</p>
+  <form action="{{ url_for('create_album') }}" method="post">
+    <label for="catalog_id">Catalog ID</label>
+    <input type="text" id="catalog_id" name="catalog_id" placeholder="urn:adobe:lr:catalog:..." required>
+    <label for="album_name">Album name</label>
+    <input type="text" id="album_name" name="album_name" placeholder="Adobe Review Test Album" required>
+    <button type="submit">Create album</button>
+  </form>
+  {% if album_result %}
+    <pre>{{ album_result | tojson(indent=2) }}</pre>
+  {% endif %}
+</section>
+
+{% if error %}
+<section class="card status-error">
+  <h2>Last error</h2>
+  <pre>{{ error }}</pre>
+</section>
+{% endif %}
+
+<section class="card">
+  <h2>How this maps to the CLI</h2>
+  <ol>
+    <li>Run <code>python scripts/lightroom_auth.py</code> → equivalent to the "Authorize" button.</li>
+    <li>Call <code>GET /v2/catalogs</code> with the returned token → "List catalogs".</li>
+    <li>Call <code>POST /v2/catalogs/{catalogId}/albums</code> → "Create album".</li>
+  </ol>
+</section>
+</body>
+</html>
